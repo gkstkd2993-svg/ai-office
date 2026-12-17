@@ -1,13 +1,13 @@
 {
   "name": "한상 스튜디오 — 1인 AI 오피스",
   "short_name": "한상 스튜디오",
-  "description": "대표님의 1인 AI 오피스 — 시안(피클)·뽀송이(뮤즈) 실시간 대시보드",
+  "description": "대표님의 1인 AI 오피스 — 시안(피클)·뽀송이(뮤즈)·지피(ChatGPT)·클로드 실시간 대시보드",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0d12",
-  "theme_color": "#161a24",
+  "background_color": "#1c2430",
+  "theme_color": "#27303d",
   "icons": [
     {
       "src": "icon-192.png",
