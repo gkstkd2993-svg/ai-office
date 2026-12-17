@@ -2364,6 +2364,33 @@ document.addEventListener("change", async (e) => {
   }
 });
 
+// 전자결재함 — 필터(결재 대기 / 전체 / 완료)
+$("apFilters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".chip[data-ap]");
+  if (!btn) return;
+  apFilter = btn.dataset.ap || "pending";
+  $("apFilters").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+  renderApprovals();
+});
+
+// 상단 '결재 대기' 배지 → 결재함으로 이동
+$("apJump").addEventListener("click", () => {
+  const card = $("approvalsCard");
+  if (!card) return;
+  apFilter = "pending";
+  $("apFilters").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.ap === "pending"));
+  renderApprovals();
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// 무대 조명 바꾸기 (자동 → 낮 → 밤)
+$("lightBtn").addEventListener("click", () => {
+  stageLightMode = stageLightMode === "auto" ? "day" : stageLightMode === "day" ? "night" : "auto";
+  try { localStorage.setItem("officeStageLight", stageLightMode); } catch (e) {}
+  applyStageLight();
+});
+applyStageLight();
+
 // 전자결재함 — 승인 완료 / 되돌리기 (이벤트 위임)
 $("apList").addEventListener("click", async (e) => {
   const apBtn = e.target.closest("button[data-approve]");
