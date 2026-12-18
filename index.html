@@ -1555,7 +1555,7 @@ function paintTicker() {
     return;
   }
   const m = tickerList[tickerIdx % tickerList.length];
-  who.textContent = avatarEmoji(m) + " " + (m.senderName || (SENDERS[m.sender] && SENDERS[m.sender].name) || "알 수 없음");
+  who.textContent = avatarEmoji(m) + " " + displaySenderName(m);
   txt.textContent = String(m.text || "").replace(/\s+/g, " ").trim();
   time.textContent = fmtTime(m.createdAt);
   if (body && tickerPaintedId !== null && tickerPaintedId !== m.id) {
@@ -1593,15 +1593,26 @@ function parseMessages(val) {
     .sort((a, b) => (toTime(a.createdAt) || 0) - (toTime(b.createdAt) || 0));
 }
 
-function avatarClass(sender) { return (sender === "sian" || sender === "muse" || sender === "zipi" || sender === "ceo") ? sender : "other"; }
-const AVATAR_BADGE = { sian: "⚡", muse: "✦", zipi: "🤖", ceo: "👑" };
+function displaySenderName(m) {
+  if (m.sender === "sian" && /클로드/.test(String(m.senderName || ""))) return m.senderName;
+  if (SENDERS[m.sender]) return SENDERS[m.sender].name;
+  return "알 수 없음";
+}
+function displayRole(m) {
+  if (m.sender === "sian" && /클로드/.test(String(m.senderName || ""))) return m.role || "클로드";
+  if (SENDERS[m.sender]) return SENDERS[m.sender].role;
+  return m.role || "";
+}
+function avatarClass(sender) { return (sender === "sian" || sender === "muse" || sender === "zipi" || sender === "claude" || sender === "ceo") ? sender : "other"; }
+const AVATAR_BADGE = { sian: "⚡", muse: "✦", zipi: "🤖", claude: "🟠", ceo: "👑" };
 function avatarEmoji(m) {
-  return AVATAR_BADGE[m.sender] || (SENDERS[m.sender] ? SENDERS[m.sender].avatar : (m.avatar || "💬"));
+  return AVATAR_BADGE[m.sender] || (SENDERS[m.sender] ? SENDERS[m.sender].avatar : "❔");
 }
 function roleClass(m) {
   if (m.sender === "ceo") return "ceo";
   if (m.sender === "muse") return "muse";
   if (m.sender === "zipi") return "zipi";
+  if (m.sender === "claude") return "claude";
   return "";
 }
 
@@ -1611,13 +1622,14 @@ function messageHtml(m) {
   const isOrder = m.sender === "ceo";
   const tagHtml = (m.tag && !(isOrder && m.tag === "대표님 지시")) ? `<span class="tag-pill">🏷 ${esc(m.tag)}</span>` : "";
   const deptHtml = m.dept ? `<span class="tag-pill dept">${esc(m.dept)}</span>` : "";
-  const roleHtml = m.role ? `<span class="role-badge ${roleClass(m)}">${esc(m.role)}</span>` : "";
+  const roleTxt = displayRole(m);
+  const roleHtml = roleTxt ? `<span class="role-badge ${roleClass(m)}">${esc(roleTxt)}</span>` : "";
   const target = m.target ? (ORDER_TARGETS[m.target] ? ORDER_TARGETS[m.target].badge : "→ " + m.target) : "";
-  const orderHtml = isOrder ? `<span class="order-badge">👑 대표님 지시</span>${target ? `<span class="order-target-badge">${esc(target)}</span>` : ""}` : "";
-  return `<div class="msg ${avatarClass(m.sender)}${isOrder ? " order-msg" : ""}">
+  const orderHtml = (isOrder && m.sender === "ceo") ? `<span class="order-badge">👑 대표님 지시</span>${target ? `<span class="order-target-badge">${esc(target)}</span>` : ""}` : "";
+  return `<div class="msg ${avatarClass(m.sender)}${isOrder && m.sender === "ceo" ? " order-msg" : ""}">
     <div class="avatar ${avatarClass(m.sender)}">${esc(avatarEmoji(m))}</div>
     <div class="msg-main">
-      <div class="msg-top"><span class="msg-name">${esc(m.senderName || (SENDERS[m.sender] && SENDERS[m.sender].name) || "알 수 없음")}</span>${roleHtml}${orderHtml}</div>
+      <div class="msg-top"><span class="msg-name">${esc(displaySenderName(m))}</span>${roleHtml}${orderHtml}</div>
       <div class="msg-bubble">${esc(m.text || "")}</div>
       <div class="msg-meta">${deptHtml}${tagHtml}${time ? `<span>${esc(time)}</span>` : ""}</div>
     </div>
@@ -1695,7 +1707,7 @@ function renderMiniMessages(elId, dept) {
   box.innerHTML = list.slice(0, 8).map(m => `<div class="mini-msg">
     <div class="avatar ${avatarClass(m.sender)}">${esc(avatarEmoji(m))}</div>
     <div class="msg-main">
-      <div><span class="mm-name">${esc(m.senderName || "")}</span><span class="mm-time">${esc(fmtTime(m.createdAt))}</span>${m.tag ? `<span class="tag-pill" style="margin-left:6px">${esc(m.tag)}</span>` : ""}</div>
+      <div><span class="mm-name">${esc(displaySenderName(m))}</span><span class="mm-time">${esc(fmtTime(m.createdAt))}</span>${m.tag ? `<span class="tag-pill" style="margin-left:6px">${esc(m.tag)}</span>` : ""}</div>
       <div class="mm-text">${esc(m.text || "")}</div>
     </div>
   </div>`).join("");
@@ -2325,7 +2337,7 @@ $("msgForm").addEventListener("submit", async (e) => {
   const text = input.value.trim();
   if (!text) return;
   if (!myRole) { alert("로그인 후에 남길 수 있어요."); return; }
-  const s = SENDERS[myRole] || SENDERS.ceo;
+  const s = SENDERS[myRole] || { name: "알 수 없음", role: "", avatar: "❔", dept: "" };
   const btn = $("msgSend");
   btn.disabled = true;
   try {
