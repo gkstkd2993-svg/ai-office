@@ -1594,14 +1594,10 @@ function parseMessages(val) {
 }
 
 function displaySenderName(m) {
-  if (m.sender === "sian" && /클로드/.test(String(m.senderName || ""))) return m.senderName;
-  if (SENDERS[m.sender]) return SENDERS[m.sender].name;
-  return "알 수 없음";
+  return SENDERS[m.sender] ? SENDERS[m.sender].name : "알 수 없음";
 }
 function displayRole(m) {
-  if (m.sender === "sian" && /클로드/.test(String(m.senderName || ""))) return m.role || "클로드";
-  if (SENDERS[m.sender]) return SENDERS[m.sender].role;
-  return m.role || "";
+  return SENDERS[m.sender] ? SENDERS[m.sender].role : "";
 }
 function avatarClass(sender) { return (sender === "sian" || sender === "muse" || sender === "zipi" || sender === "claude" || sender === "ceo") ? sender : "other"; }
 const AVATAR_BADGE = { sian: "⚡", muse: "✦", zipi: "🤖", claude: "🟠", ceo: "👑" };
