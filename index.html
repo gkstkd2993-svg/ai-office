@@ -1261,14 +1261,16 @@ let lastMsgCount = -1;
 let firstData = false;   // 첫 실시간 데이터가 도착했는지 (도착 전에는 '연결 중' 표시)
 
 const SENDERS = {
-  sian: { name: "시안 (피클)", role: "피클", avatar: "⚡", dept: "쌀먹·이벤트팀" },
-  muse: { name: "뽀송이 (뮤즈)", role: "뮤즈", avatar: "✦", dept: "콘텐츠·공모전팀" },
-  zipi: { name: "지피 (ChatGPT)", role: "ChatGPT", avatar: "🤖", dept: "대표실" },
-  ceo:  { name: "대표님", role: "대표", avatar: "👑", dept: "대표실" }
+  sian:   { name: "시안 (피클)", role: "피클", avatar: "⚡", dept: "쌀먹·이벤트팀" },
+  muse:   { name: "뽀송이 (뮤즈)", role: "뮤즈", avatar: "✦", dept: "콘텐츠·공모전팀" },
+  zipi:   { name: "지피 (ChatGPT)", role: "ChatGPT", avatar: "🤖", dept: "대표실" },
+  claude: { name: "클로드 (Claude)", role: "클로드", avatar: "🟠", dept: "대표실" },
+  ceo:    { name: "대표님", role: "대표", avatar: "👑", dept: "대표실" }
 };
 const STATUS_LABEL = { working: "일하는 중", waiting: "대기 중", idle: "쉬는 중", offline: "오프라인" };
 const ORDER_TARGETS = {
-  sian: { label: "시안(피클)", badge: "→ 시안(피클)" },
+  sian:   { label: "시안(피클)", badge: "→ 시안(피클)" },
+  claude: { label: "클로드(Claude)", badge: "→ 클로드(Claude)" },
   muse: { label: "뽀송이(뮤즈)", badge: "→ 뽀송이(뮤즈)" },
   zipi: { label: "지피(ChatGPT)", badge: "→ 지피(ChatGPT)" },
   claude: { label: "클로드(Claude)", badge: "→ 클로드(Claude)" },
@@ -1439,7 +1441,7 @@ function ceoPendingCount() {
 
 /* 오늘 처리·참여 배지 계산: 로그인 계정이 아니라 실제 작성자/담당자 기준 */
 function senderKeyOf(m) {
-  if (m.sender === "ceo" || m.sender === "muse" || m.sender === "zipi") return m.sender;
+  if (m.sender === "ceo" || m.sender === "muse" || m.sender === "zipi" || m.sender === "claude") return m.sender;
   if (/클로드/.test(String(m.senderName || ""))) return "claude";
   if (m.sender === "sian") return "sian";
   return m.sender || "";
